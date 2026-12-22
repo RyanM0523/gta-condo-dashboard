@@ -8,7 +8,9 @@ On a Mac, double-click `Start Website.command`. On Windows, double-click `Start 
 
 It needs [Node.js](https://nodejs.org) (the LTS version). Without it, the site opens from the ready-made copy in `dist` instead.
 
-The map needs an internet connection. Everything else works offline.
+The map and place search need an internet connection. Street search also needs Node.js, because the search service refuses pages opened straight from a file. Everything else works offline.
+
+The Google 3D view is optional and needs your own Google Maps key, pasted into the site. The key is saved in your browser only. Do not put it in the code.
 
 ## Run it from a terminal
 
@@ -24,5 +26,6 @@ npm run dev
 - `src/data/areas.js`: prices, rents, fees, tax rates and default settings
 - `src/data/outlines.js`: Toronto neighbourhood outlines for the map
 - `src/lib/finance.js`: the mortgage, cap rate and break-even formulas
+- `src/lib/places.js`: place search, closest priced area and outside links
 - `src/components/`: one file for each section of the page
 - `src/components/Method.jsx`: the sources and limits. Update it when you change the data.
