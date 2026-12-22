@@ -1,0 +1,27 @@
+// Averages for well-known condo buildings, gathered by hand on December 22, 2026 from public building pages.
+// price and fee are dollars per square foot, [lowest, highest] across the sources. fee is monthly.
+// A fact is left out when the sources disagree too much to trust it. These are averages, not listings.
+const strata = (path) => ["Strata.ca", `https://strata.ca/${path}`];
+const precondo = (path) => ["Precondo", `https://precondo.ca/r/building/${path}`];
+
+export const BUILDINGS = [
+  { name: "Ice Condos", address: "12 York Street", also: "14 York Street", at: [-79.38203, 43.64162], price: [899, 899], fee: [0.9, 0.9], built: "2016", floors: "67", units: "1,343", sources: [precondo("12-york-14-york"), strata("toronto/14-york-st-ice-condos-ice-condos-ii")] },
+  { name: "Ten York", address: "10 York Street", at: [-79.38116, 43.64121], price: [991, 1018], fee: [0.76, 0.76], floors: "65 to 66", sources: [precondo("10-york"), strata("toronto/10-york-st-ten-york")] },
+  { name: "Aura", address: "386 Yonge Street", also: "388 Yonge Street", at: [-79.38245, 43.65917], price: [884, 884], fee: [0.84, 0.84], floors: "78", sources: [strata("toronto/386-388-yonge-st-aura")] },
+  { name: "Murano", address: "37 Grosvenor Street", also: "38 Grenville Street", at: [-79.3859, 43.66241], price: [890, 983], built: "2009", units: "731", sources: [precondo("37-grosvenor-38-grenville"), strata("toronto/38-grenville-st-37-grosvenor-st-murano")] },
+  { name: "Casa", address: "33 Charles Street East", at: [-79.38448, 43.66864], price: [853, 895], fee: [1.02, 1.02], built: "2010", floors: "46", units: "420", sources: [precondo("33-charles"), strata("toronto/33-charles-st-e-casa")] },
+  { name: "Pace", address: "155 Dundas Street East", also: "159 Dundas Street East", at: [-79.37518, 43.65676], price: [791, 852], fee: [0.85, 0.88], built: "2016", sources: [precondo("pace-condos-155-dundas-st-e-159-dundas-st-e"), strata("toronto/159-dundas-st-e-pace-condos")] },
+  { name: "Quantum North Tower", address: "2191 Yonge Street", at: [-79.39739, 43.70567], price: [827, 839], built: "2008", floors: "53", units: "556", sources: [strata("toronto/2191-yonge-st-quantum-north-tower")] },
+  { name: "Quantum South Tower", address: "2181 Yonge Street", at: [-79.3974, 43.7053], price: [854, 875], built: "2007", floors: "38", units: "334", sources: [precondo("2181-yonge"), strata("toronto/2181-yonge-st-quantum-south-tower")] },
+  { name: "E Condos", address: "8 Eglinton Avenue East", at: [-79.39797, 43.70726], price: [913, 932], fee: [0.86, 0.86], built: "2018 to 2019", floors: "58", units: "623 to 646", sources: [precondo("8-eglinton"), strata("toronto/8-eglinton-ave-e-e-condos")] },
+  { name: "Eau du Soleil", address: "30 Shore Breeze Drive", also: "2183 Lake Shore Boulevard West", at: [-79.47968, 43.62353], price: [923, 1050], fee: [0.81, 0.92], built: "2019", sources: [precondo("30-shore-breeze-drive-2183-lake-shore-30-shore-breeze"), strata("toronto/2183-lake-shore-blvd-w-30-shore-breeze-sky-tower-eau-du-soleil-condos/2-unit-2621")] },
+  { name: "Hullmark Centre", address: "2 Anndale Drive", at: [-79.41021, 43.76051], price: [785, 838], fee: [1.15, 1.15], built: "2014", floors: "35", units: "347", sources: [precondo("2-anndale"), strata("toronto/2-anndale-dr-hullmark-centre-condos")] },
+  { name: "Hullmark Centre II", address: "5 Sheppard Avenue East", at: [-79.40994, 43.76132], price: [864, 980], fee: [0.89, 0.89], units: "335", sources: [precondo("5-sheppard"), strata("toronto/5-sheppard-ave-e-hullmark-centre-ii-condos")] },
+  { name: "Emerald Park", address: "9 Bogert Avenue", also: "11 Bogert Avenue", at: [-79.4112, 43.76028], price: [794, 941], fee: [0.86, 0.86], built: "2015", floors: "40", units: "573", sources: [precondo("9-bogert-11-bogert"), strata("toronto/9-bogert-ave-emerald-park-condos")] },
+  { name: "Vivid", address: "1 Michael Power Place", at: [-79.52917, 43.64385], price: [753, 799], built: "2015", floors: "20", units: "250", sources: [precondo("vivid-condominiums-1-michael-power-pl"), strata("toronto/1-michael-power-pl-vivid-condos")] },
+  { name: "Port Royal Place III", address: "11 Michael Power Place", at: [-79.53029, 43.64477], price: [626, 626], built: "2003", floors: "12", units: "149", sources: [strata("toronto/11-michael-power-pl-port-royal-place-iii-condos")] },
+  { name: "Nexus", address: "8110 Birchmount Road", also: "8130 Birchmount Road", at: [-79.32395, 43.84881], price: [710, 799], fee: [0.78, 0.78], built: "2014", floors: "14", units: "378", sources: [precondo("8110-birchmount-8130-birchmount-markham"), strata("markham/8130-birchmount-rd-nexus-condos")] },
+  { name: "Absolute World IV", address: "60 Absolute Avenue", at: [-79.63512, 43.59441], price: [472, 549], fee: [0.97, 1.01], built: "2012", floors: "56", units: "427", sources: [strata("mississauga/60-absolute-ave-absolute-world-iv-condos"), strata("toronto/absolute-world-iv-condos-60-absolute-ave")] },
+  { name: "PSV", address: "4011 Brickstone Mews", at: [-79.64691, 43.58544], price: [610, 616], built: "2017", floors: "49", units: "591", sources: [precondo("4011-brickstone-mississauga"), strata("mississauga/4011-brickstone-mews-psv-psv2-condos")] },
+  { name: "Hazelton Lanes", address: "18A Hazelton Avenue", also: "55A Avenue Road", at: [-79.39391, 43.67125], price: [1187, 1213], floors: "6", units: "53", sources: [precondo("18a-hazelton-55a-avenue"), strata("toronto/55a-avenue-rd-18a-hazelton-ave-residences-at-hazelton-lanes")] },
+];

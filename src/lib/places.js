@@ -4,7 +4,7 @@ import { OUTLINES } from "../data/outlines.js";
 const GTA = "-79.95,44.10,-78.95,43.40"; // west, north, east, south
 const NEARBY_KM = 5; // beyond this, an area's typical prices say little about a place
 
-function distance([lng1, lat1], [lng2, lat2]) {
+export function distance([lng1, lat1], [lng2, lat2]) {
   const x = (lng2 - lng1) * 111.32 * Math.cos((lat1 * Math.PI) / 180);
   return Math.hypot(x, (lat2 - lat1) * 110.57);
 }

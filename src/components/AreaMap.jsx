@@ -3,9 +3,11 @@ import { LngLatBounds, Map as StreetMap, Marker, NavigationControl, setWorkerUrl
 import workerCode from "maplibre-gl/dist/maplibre-gl-worker.mjs?raw";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { AREAS } from "../data/areas.js";
+import { BUILDINGS } from "../data/buildings.js";
 import { OUTLINES } from "../data/outlines.js";
 import { money, percent } from "../lib/format.js";
-import { closestArea, googleEarth, realtorMap, streetView } from "../lib/places.js";
+import { closestArea, distance, googleEarth, realtorMap, streetView } from "../lib/places.js";
+import BuildingCard from "./BuildingCard.jsx";
 import GoogleView from "./GoogleView.jsx";
 import PlaceSearch from "./PlaceSearch.jsx";
 
@@ -33,7 +35,7 @@ const outlines = {
     OUTLINES[short] ? [{ type: "Feature", id: i, properties: {}, geometry: { type: "Polygon", coordinates: [OUTLINES[short]] } }] : []),
 };
 
-export default function AreaMap({ results, selected, listings, onPick, onOpen, onListing, onAddHere }) {
+export default function AreaMap({ results, selected, settings, listings, onPick, onOpen, onListing, onAddHere }) {
   const box = useRef(null);
   const mapRef = useRef(null);
   const pins = useRef([]);
@@ -54,7 +56,9 @@ export default function AreaMap({ results, selected, listings, onPick, onOpen, o
   const visitPlace = (place) => {
     const { index, km, nearest } = closestArea(place.at);
     if (index != null) onPick(index);
-    setFound({ ...place, km, nearest, priced: index != null, area: index ?? selected });
+    // An address found by the search may be a building we have averages for.
+    const building = place.building ?? (place.street ? undefined : BUILDINGS.find((b) => distance(b.at, place.at) < 0.04));
+    setFound({ ...place, building, km, nearest, priced: index != null, area: index ?? selected });
     fly(place.at, place.street ? 15.5 : 16.3);
   };
   const visitListing = (l) => {
@@ -69,6 +73,8 @@ export default function AreaMap({ results, selected, listings, onPick, onOpen, o
   const here = found?.area === selected ? found : null;
   const spot = here?.listing && !listings.includes(here.listing) ? null : here; // the listing may have been removed
   act.current = visit;
+  const actBuilding = useRef(null);
+  actBuilding.current = (b) => visitPlace({ name: b.name, at: b.at, building: b });
 
   // Start the map once it is close to the screen.
   useEffect(() => {
@@ -96,8 +102,20 @@ export default function AreaMap({ results, selected, listings, onPick, onOpen, o
         holder.setAttribute("role", "presentation");
         return pin;
       });
-      // Saved listings only show once zoomed in, where they do not cover the area pins.
-      map.on("zoom", () => box.current?.classList.toggle("near", map.getZoom() > 11.5));
+      BUILDINGS.forEach((b) => {
+        const holder = document.createElement("div");
+        const pin = document.createElement("button");
+        const name = document.createElement("span");
+        name.textContent = b.name;
+        pin.className = "pin bottom own bldg";
+        pin.append(name, `${money((b.price[0] + b.price[1]) / 2)}/sq ft`);
+        pin.onclick = () => actBuilding.current(b);
+        holder.append(pin);
+        new Marker({ element: holder, anchor: "bottom" }).setLngLat(b.at).addTo(map);
+        holder.setAttribute("role", "presentation");
+      });
+      // Buildings and saved listings only show once zoomed in, where they do not cover the area pins.
+      map.on("zoom", () => box.current?.classList.toggle("near", map.getZoom() > 13));
       let loaded = false;
       // One missing tile is fine. Failing before the first load means there is no map to show.
       map.on("error", () => { if (!loaded && !map.isStyleLoaded()) setStatus("failed"); });
@@ -164,7 +182,7 @@ export default function AreaMap({ results, selected, listings, onPick, onOpen, o
     return () => markers.forEach((m) => m.remove());
   }, [listings, status]);
   useEffect(() => {
-    if (!spot || spot.listing || status !== "ready") return;
+    if (!spot || spot.listing || spot.building || status !== "ready") return;
     const holder = document.createElement("div");
     holder.className = "spot";
     holder.textContent = spot.name;
@@ -226,12 +244,16 @@ export default function AreaMap({ results, selected, listings, onPick, onOpen, o
                 <p>
                   {spot.listing
                     ? `Your listing: ${money(spot.listing.price)}${spot.listing.fee != null ? `, ${money(spot.listing.fee)} condo fee` : ""}. The numbers below are typical for ${area.name}, for comparison.`
+                    : spot.building
+                    ? `${spot.building.address}, ${spot.km ? `about ${spot.km.toFixed(1)} km from the ${area.name} pin` : `in ${area.name}`}.`
                     : spot.priced
                     ? `${spot.km ? `About ${spot.km.toFixed(1)} km from the ${area.name} pin` : `In ${area.name}`}. The numbers below are typical for that area, not for this address.`
                     : `No price data here. The closest priced area is ${AREAS[spot.nearest].name}, about ${Math.round(spot.km)} km away. The numbers below are for ${area.name}.`}
                 </p>
               </div>
             )}
+            {spot?.building && <BuildingCard key={spot.building.name} building={spot.building} area={selected} settings={settings} onOpen={onListing} />}
+            {spot?.building && <h3 className="cmp">Typical for the area</h3>}
             <label className="small mute">Area
               <select value={selected} onChange={(e) => visit(+e.target.value)}>
                 {AREAS.map((a, i) => <option key={a.name} value={i}>{a.name}</option>)}

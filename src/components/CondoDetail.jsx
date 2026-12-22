@@ -40,7 +40,7 @@ export default function CondoDetail({ condo, settings, selected, typed, listing,
         <h2>Look at one condo</h2>
         {listing && (
           <p style={{ marginTop: 10 }}>
-            Showing your listing: <strong>{listing.name}</strong>. {listing.tax != null ? "It uses the listing's own property tax." : "Property tax is estimated from the area rate."}{listing.rent == null && " Rent is typical for the area."}{listing.fee == null && " The condo fee is typical for the area."} Pick an area to go back to typical numbers.
+            {listing.estimate ? "Showing a building estimate, not a real listing" : "Showing your listing"}: <strong>{listing.name}</strong>. {listing.tax != null ? "It uses the listing's own property tax." : "Property tax is estimated from the area rate."}{listing.rent == null && " Rent is typical for the area."}{listing.fee == null && " The condo fee is typical for the area."} Pick an area to go back to typical numbers.
           </p>
         )}
         <div className="pick">

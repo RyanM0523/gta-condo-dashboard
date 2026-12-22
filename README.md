@@ -24,6 +24,7 @@ npm run dev
 ## Where things are
 
 - `src/data/areas.js`: prices, rents, fees, tax rates and default settings
+- `src/data/buildings.js`: averages and sources for 19 condo buildings
 - `src/data/outlines.js`: Toronto neighbourhood outlines for the map
 - `src/lib/finance.js`: the mortgage, cap rate and break-even formulas
 - `src/lib/listing.js`: reads pasted listing text and saves listings in the browser. `npm test` checks it.

@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { addressInLink, matchingBuildings } from "../lib/buildings.js";
 import { findPlaces, matchingAreas } from "../lib/places.js";
 
 export default function PlaceSearch({ listings, onArea, onPlace, onListing }) {
@@ -9,15 +10,22 @@ export default function PlaceSearch({ listings, onArea, onPlace, onListing }) {
 
   const search = async (e) => {
     e.preventDefault();
-    const wanted = text.trim();
+    const linked = addressInLink(text.trim());
+    if (linked === "") {
+      setFound([]);
+      setMessage("There is no address in that link. Type the building name or street address instead.");
+      return;
+    }
+    const wanted = linked ?? text.trim();
     if (wanted.length < 2) return;
     const turn = ++latest.current;
     const mine = listings.filter((l) => l.name.toLowerCase().includes(wanted.toLowerCase())).map((l) => ({ name: l.name, detail: "Your saved listing", listing: l }));
-    const areas = [...mine, ...matchingAreas(wanted)];
+    const buildings = matchingBuildings(wanted).map((b) => ({ name: b.name, detail: `${b.address}, building averages`, at: b.at, building: b }));
+    const areas = [...mine, ...buildings, ...matchingAreas(wanted)];
     setFound(areas);
     // The search service refuses pages opened straight from a file, because they do not say which site is asking.
     if (location.protocol === "file:") {
-      setMessage(areas.length ? "" : "Street search needs the site opened with Start Website and Node.js. In this ready-made copy you can search the nine areas and your saved listings by name.");
+      setMessage(areas.length ? "" : "Street search needs the site opened with Start Website and Node.js. In this ready-made copy you can search the nine areas 19 condo buildings and your saved listings.");
       return;
     }
     setMessage("Searching…");
@@ -44,7 +52,7 @@ export default function PlaceSearch({ listings, onArea, onPlace, onListing }) {
     <div className="find">
       <form role="search" onSubmit={search}>
         <label className="sr" htmlFor="place">Search for a street, address, building or area</label>
-        <input id="place" type="search" autoComplete="off" value={text} placeholder="Street, address, condo building or area"
+        <input id="place" type="search" autoComplete="off" value={text} placeholder="Street, address, condo building or listing link"
           onChange={(e) => { setText(e.target.value); if (!e.target.value) { latest.current++; setFound([]); setMessage(""); } }}
           onKeyDown={(e) => { if (e.key === "Escape") { setFound([]); setMessage(""); } }} />
         <button className="btn">Search</button>

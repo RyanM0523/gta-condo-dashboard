@@ -75,7 +75,7 @@ export default function App() {
       <NavBar />
       <main>
         <Skyline results={results} rate={settings.rate} selected={selected} onSelect={openArea} />
-        <AreaMap results={results} selected={selected} onPick={pick} onOpen={openArea} listings={listings} onListing={openListing} onAddHere={addHere} />
+        <AreaMap results={results} selected={selected} settings={settings} onPick={pick} onOpen={openArea} listings={listings} onListing={openListing} onAddHere={addHere} />
         <MyListings listings={listings} settings={settings} prefill={prefill} saved={saved} onAdd={(l) => keep([...listings, l])} onRemove={removeListing} onUse={openListing} />
         <Assumptions settings={settings} onChange={setSettings} />
         <CondoDetail condo={condo} settings={settings} selected={selected} typed={typed} listing={listing} onPick={pick} onType={setTyped} />
