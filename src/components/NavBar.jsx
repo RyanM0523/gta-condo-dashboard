@@ -1,4 +1,4 @@
-const LINKS = [["skyline", "Skyline"], ["assumptions", "Assumptions"], ["detail", "One condo"], ["stress-test", "Rate test"], ["compare", "Compare"], ["method", "Method"]];
+const LINKS = [["skyline", "Skyline"], ["map", "Map"], ["assumptions", "Assumptions"], ["detail", "One condo"], ["stress-test", "Rate test"], ["compare", "Compare"], ["method", "Method"]];
 
 export default function NavBar() {
   return (

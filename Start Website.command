@@ -37,8 +37,13 @@ if ! node_ok; then
 fi
 
 # npm writes this file last, so it is only there after a complete install
-if [ ! -f node_modules/.package-lock.json ]; then
-  echo "First run: downloading what the website needs. This happens once."
+# and the second check catches packages added by an update.
+packages_ok() {
+  [ -f node_modules/.package-lock.json ] &&
+    node -e "const p=require('./package.json');process.exit(Object.keys({...p.dependencies,...p.devDependencies}).every(d=>require('fs').existsSync('node_modules/'+d))?0:1)"
+}
+if ! packages_ok; then
+  echo "Downloading what the website needs. This only happens on the first run or after an update."
   echo
   if ! npm ci --no-fund --no-audit; then
     echo

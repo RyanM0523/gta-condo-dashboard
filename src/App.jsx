@@ -3,6 +3,7 @@ import { AREAS, DEFAULTS } from "./data/areas.js";
 import { analyse } from "./lib/finance.js";
 import NavBar from "./components/NavBar.jsx";
 import Skyline from "./components/Skyline.jsx";
+import AreaMap from "./components/AreaMap.jsx";
 import Assumptions from "./components/Assumptions.jsx";
 import CondoDetail from "./components/CondoDetail.jsx";
 import RateChart from "./components/RateChart.jsx";
@@ -42,6 +43,7 @@ export default function App() {
       <NavBar />
       <main>
         <Skyline results={results} rate={settings.rate} selected={selected} onSelect={openArea} />
+        <AreaMap results={results} selected={selected} onPick={pick} onOpen={openArea} />
         <Assumptions settings={settings} onChange={setSettings} />
         <CondoDetail condo={condo} settings={settings} selected={selected} typed={typed} onPick={pick} onType={setTyped} />
         <RateChart condo={condo} selected={selected} settings={settings} />

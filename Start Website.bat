@@ -9,8 +9,13 @@ if errorlevel 1 goto nonode
 node -e "const [a,b]=process.versions.node.split('.').map(Number);process.exit(a>22||(a===22&&b>=12)||(a===20&&b>=19)?0:1)"
 if errorlevel 1 goto nonode
 
-if exist "node_modules\.package-lock.json" goto run
-echo First run: downloading what the website needs. This happens once.
+rem Install on the first run, and again if an update added a package
+if not exist "node_modules\.package-lock.json" goto install
+node -e "const p=require('./package.json');process.exit(Object.keys({...p.dependencies,...p.devDependencies}).every(d=>require('fs').existsSync('node_modules/'+d))?0:1)"
+if not errorlevel 1 goto run
+
+:install
+echo Downloading what the website needs. This only happens on the first run or after an update.
 echo.
 call npm ci --no-fund --no-audit
 if errorlevel 1 goto installfailed
