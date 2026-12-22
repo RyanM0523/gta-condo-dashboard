@@ -26,6 +26,7 @@ npm run dev
 - `src/data/areas.js`: prices, rents, fees, tax rates and default settings
 - `src/data/outlines.js`: Toronto neighbourhood outlines for the map
 - `src/lib/finance.js`: the mortgage, cap rate and break-even formulas
+- `src/lib/listing.js`: reads pasted listing text and saves listings in the browser. `npm test` checks it.
 - `src/lib/places.js`: place search, closest priced area and outside links
 - `src/components/`: one file for each section of the page
 - `src/components/Method.jsx`: the sources and limits. Update it when you change the data.

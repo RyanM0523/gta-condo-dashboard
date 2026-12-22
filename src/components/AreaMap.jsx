@@ -5,7 +5,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { AREAS } from "../data/areas.js";
 import { OUTLINES } from "../data/outlines.js";
 import { money, percent } from "../lib/format.js";
-import { closestArea, googleEarth, listings, streetView } from "../lib/places.js";
+import { closestArea, googleEarth, realtorMap, streetView } from "../lib/places.js";
 import GoogleView from "./GoogleView.jsx";
 import PlaceSearch from "./PlaceSearch.jsx";
 
@@ -33,7 +33,7 @@ const outlines = {
     OUTLINES[short] ? [{ type: "Feature", id: i, properties: {}, geometry: { type: "Polygon", coordinates: [OUTLINES[short]] } }] : []),
 };
 
-export default function AreaMap({ results, selected, onPick, onOpen }) {
+export default function AreaMap({ results, selected, listings, onPick, onOpen, onListing, onAddHere }) {
   const box = useRef(null);
   const mapRef = useRef(null);
   const pins = useRef([]);
@@ -57,8 +57,17 @@ export default function AreaMap({ results, selected, onPick, onOpen }) {
     setFound({ ...place, km, nearest, priced: index != null, area: index ?? selected });
     fly(place.at, place.street ? 15.5 : 16.3);
   };
+  const visitListing = (l) => {
+    if (!l.at) return onListing(l);
+    onPick(l.area);
+    setFound({ name: l.name, at: l.at, listing: l, area: l.area });
+    fly(l.at, 16.3);
+  };
+  const actListing = useRef(null);
+  actListing.current = visitListing;
   // Choosing another area elsewhere on the page leaves the searched place behind.
-  const spot = found?.area === selected ? found : null;
+  const here = found?.area === selected ? found : null;
+  const spot = here?.listing && !listings.includes(here.listing) ? null : here; // the listing may have been removed
   act.current = visit;
 
   // Start the map once it is close to the screen.
@@ -87,6 +96,8 @@ export default function AreaMap({ results, selected, onPick, onOpen }) {
         holder.setAttribute("role", "presentation");
         return pin;
       });
+      // Saved listings only show once zoomed in, where they do not cover the area pins.
+      map.on("zoom", () => box.current?.classList.toggle("near", map.getZoom() > 11.5));
       let loaded = false;
       // One missing tile is fine. Failing before the first load means there is no map to show.
       map.on("error", () => { if (!loaded && !map.isStyleLoaded()) setStatus("failed"); });
@@ -136,7 +147,24 @@ export default function AreaMap({ results, selected, onPick, onOpen }) {
   }, [selected, status]);
 
   useEffect(() => {
-    if (!spot || status !== "ready") return;
+    if (status !== "ready") return;
+    const markers = listings.filter((l) => l.at).map((l) => {
+      const holder = document.createElement("div");
+      holder.style.zIndex = 3;
+      const pin = document.createElement("button");
+      pin.className = "pin bottom own";
+      pin.textContent = `$${Math.round(l.price / 1000)}K`;
+      pin.setAttribute("aria-label", `Your listing: ${l.name}, ${money(l.price)}`);
+      pin.onclick = () => actListing.current(l);
+      holder.append(pin);
+      const marker = new Marker({ element: holder, anchor: "bottom" }).setLngLat(l.at).addTo(mapRef.current);
+      holder.setAttribute("role", "presentation");
+      return marker;
+    });
+    return () => markers.forEach((m) => m.remove());
+  }, [listings, status]);
+  useEffect(() => {
+    if (!spot || spot.listing || status !== "ready") return;
     const holder = document.createElement("div");
     holder.className = "spot";
     holder.textContent = spot.name;
@@ -148,7 +176,8 @@ export default function AreaMap({ results, selected, onPick, onOpen }) {
   const at = spot?.at ?? area.at;
   const [, show] = METRICS[metric];
   const googlePins = results.map((row, i) => ({ at: row.area.at, label: `${row.area.short} ${show(row)}`, onClick: () => act.current(i) }));
-  if (spot) googlePins.push({ at: spot.at, label: spot.name });
+  for (const l of listings) if (l.at) googlePins.push({ at: l.at, label: `${l.name} ${money(l.price)}`, onClick: () => actListing.current(l) });
+  if (spot && !spot.listing) googlePins.push({ at: spot.at, label: spot.name });
   const facts = [
     ["Median sold price", money(area.price)],
     ["Median rent a month", money(area.rent), area.rentScope && `${area.rentScope} median`],
@@ -173,7 +202,7 @@ export default function AreaMap({ results, selected, onPick, onOpen }) {
           </div>
         </div>
         <div className="tools">
-          <PlaceSearch onArea={visit} onPlace={visitPlace} />
+          <PlaceSearch listings={listings} onListing={visitListing} onArea={visit} onPlace={visitPlace} />
           <div className="seg" role="group" aria-label="Map style">
             <button aria-pressed={!google} onClick={() => setGoogle(false)}>Street map</button>
             <button aria-pressed={google} onClick={() => { setGoogle(true); setGoogleOpened(true); }}>Google 3D</button>
@@ -195,7 +224,9 @@ export default function AreaMap({ results, selected, onPick, onOpen }) {
               <div className="here">
                 <h3>{spot.name}</h3>
                 <p>
-                  {spot.priced
+                  {spot.listing
+                    ? `Your listing: ${money(spot.listing.price)}${spot.listing.fee != null ? `, ${money(spot.listing.fee)} condo fee` : ""}. The numbers below are typical for ${area.name}, for comparison.`
+                    : spot.priced
                     ? `${spot.km ? `About ${spot.km.toFixed(1)} km from the ${area.name} pin` : `In ${area.name}`}. The numbers below are typical for that area, not for this address.`
                     : `No price data here. The closest priced area is ${AREAS[spot.nearest].name}, about ${Math.round(spot.km)} km away. The numbers below are for ${area.name}.`}
                 </p>
@@ -211,12 +242,17 @@ export default function AreaMap({ results, selected, onPick, onOpen }) {
                 <div key={label}><dt>{label}{note && <span>{note}</span>}</dt><dd className={bad ? "neg" : ""}>{value}</dd></div>
               ))}
             </dl>
-            <button className="btn" onClick={() => onOpen(selected)}>See the full breakdown</button>
-            <p className="small mute">Found a listing? Type its price, rent and fee into the full breakdown.</p>
+            {spot?.listing
+              ? <button className="btn" onClick={() => onListing(spot.listing)}>See this listing's breakdown</button>
+              : <button className="btn" onClick={() => onOpen(selected)}>See the full breakdown</button>}
+            {spot && !spot.listing && (
+              <button className="btn" style={{ marginTop: 10 }} onClick={() => onAddHere({ name: spot.name, at: spot.at, area: spot.priced ? spot.area : "" })}>Add a listing here</button>
+            )}
             <p className="small links">
               <b>{spot ? `Around ${spot.name}` : "Around this area"}</b>
-              <a href={listings(at, 2)} target="_blank" rel="noreferrer">Homes for sale (REALTOR.ca)</a>
-              <a href={listings(at, 3)} target="_blank" rel="noreferrer">Homes for rent (REALTOR.ca)</a>
+              <a href={realtorMap(at, 2)} target="_blank" rel="noreferrer">Homes for sale (REALTOR.ca)</a>
+              <a href={realtorMap(at, 3)} target="_blank" rel="noreferrer">Homes for rent (REALTOR.ca)</a>
+              <a href="https://condos.ca" target="_blank" rel="noreferrer">Search Condos.ca</a>
               <a href={streetView(at)} target="_blank" rel="noreferrer">Google Street View</a>
               <a href={googleEarth(at)} target="_blank" rel="noreferrer">Google Earth in 3D</a>
             </p>

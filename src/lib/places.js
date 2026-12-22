@@ -64,7 +64,7 @@ export async function findPlaces(text) {
 }
 
 // Opens REALTOR.ca's own map around a point. type: 2 = for sale, 3 = for rent.
-export function listings([lng, lat], type) {
+export function realtorMap([lng, lat], type) {
   const view = {
     ZoomLevel: 15, Center: `${lat},${lng}`,
     LatitudeMax: (lat + 0.008).toFixed(5), LongitudeMax: (lng + 0.016).toFixed(5),

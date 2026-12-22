@@ -96,3 +96,10 @@ tbody tr:hover td{background:color-mix(in srgb,var(--panel) 55%,var(--bg))}
 .gnote{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;padding-top:clamp(28px,12%,110px)!important;align-items:flex-start;gap:14px;padding:24px clamp(20px,7%,72px);background:#dfe6ea;font-size:15px}.gnote p{max-width:56ch}
 .gnote form{display:flex;flex-wrap:wrap;gap:10px;width:100%;max-width:520px}.gnote input{flex:1 1 200px;height:46px;border:1.5px solid #06222e;background:#fff;color:#06222e;padding:0 12px;font-size:16px;border-radius:0}.gnote .btn:hover{background:#06222e;color:#fff}
 .forget{position:absolute;left:12px;top:12px;min-height:36px;border:0;background:#fff;color:#06222e;font-size:13px;padding:6px 12px;cursor:pointer}
+
+.add{margin-top:24px}.add>label{display:block;font-size:14px}.add textarea{display:block;width:100%;margin-top:4px;padding:12px;font:16px/1.4 Inter,sans-serif;color:inherit;background:var(--bg);border:1.5px dashed var(--mute);border-radius:0;resize:vertical}
+.add .pick{margin-top:18px}.add .pick input,.add .pick select{background:var(--bg)}.btn:disabled{opacity:.5;cursor:default}
+.mine{margin-top:32px}.mine td:first-child,.mine th:first-child{background:var(--panel)}.mine th{padding:8px 10px;font-size:14px}.mine td span:not(.sr){display:block;font-size:13px;font-weight:400;color:var(--mute)}.mine .worst{color:var(--hottext);font-weight:600}.mine .best{font-weight:600}
+.link{border:0;background:none;padding:10px 6px;text-decoration:underline;cursor:pointer}
+.fees{margin:18px 0 0;padding:0;list-style:none;font-size:15px}.fees li{padding:6px 0}
+.map:not(.near) .own{display:none}.pin.own{background:#ff2e7e;color:#06222e}.pin.own:hover{background:#ff6aa3}

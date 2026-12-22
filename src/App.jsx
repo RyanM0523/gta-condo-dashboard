@@ -1,11 +1,13 @@
 import { useMemo, useState } from "react";
 import { AREAS, DEFAULTS } from "./data/areas.js";
 import { analyse } from "./lib/finance.js";
+import { asCondo, loadListings, saveListings } from "./lib/listing.js";
 import NavBar from "./components/NavBar.jsx";
 import Skyline from "./components/Skyline.jsx";
 import AreaMap from "./components/AreaMap.jsx";
 import Assumptions from "./components/Assumptions.jsx";
 import CondoDetail from "./components/CondoDetail.jsx";
+import MyListings from "./components/MyListings.jsx";
 import RateChart from "./components/RateChart.jsx";
 import CompareTable from "./components/CompareTable.jsx";
 import Method from "./components/Method.jsx";
@@ -19,10 +21,15 @@ export default function App() {
   const [selected, setSelected] = useState(AREAS.length - 1);
   const [typed, setTyped] = useState(() => typical(AREAS.length - 1));
 
+  const [listings, setListings] = useState(loadListings);
+  const [saved, setSaved] = useState(true);
+  const [listing, setListing] = useState(null); // the saved listing open in the breakdown, if any
+  const [prefill, setPrefill] = useState(null);
+
   const results = useMemo(() => AREAS.map((area) => ({ area, r: analyse(area, settings) })), [settings]);
 
   // The selected area, with any numbers typed over it. Blank or out-of-range boxes fall back to typical.
-  const condo = { ...AREAS[selected] };
+  const condo = { ...(listing ? asCondo(listing, settings) : AREAS[selected]), price: AREAS[selected].price, rent: AREAS[selected].rent, fee: AREAS[selected].fee };
   for (const key of Object.keys(MINIMUM)) {
     if (typed[key] !== "" && +typed[key] >= MINIMUM[key] && +typed[key] <= MAXIMUM[key]) condo[key] = +typed[key];
   }
@@ -30,12 +37,37 @@ export default function App() {
   const pick = (i) => {
     setSelected(i);
     setTyped(typical(i));
+    setListing(null);
+  };
+  const scrollTo = (id) => {
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById(id).scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+  };
+  const showDetail = () => {
+    document.getElementById("area").focus({ preventScroll: true });
+    scrollTo("detail");
   };
   const openArea = (i) => {
     pick(i);
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    document.getElementById("area").focus({ preventScroll: true });
-    document.getElementById("detail").scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+    showDetail();
+  };
+  const openListing = (l) => {
+    setSelected(l.area);
+    setTyped({ price: String(l.price), rent: String(l.rent ?? AREAS[l.area].rent), fee: String(l.fee ?? AREAS[l.area].fee) });
+    setListing(l);
+    showDetail();
+  };
+  const keep = (list) => {
+    setListings(list);
+    setSaved(saveListings(list));
+  };
+  const removeListing = (id) => {
+    keep(listings.filter((l) => l.id !== id));
+    if (listing?.id === id) pick(listing.area);
+  };
+  const addHere = (place) => {
+    setPrefill(place);
+    scrollTo("listings");
   };
 
   return (
@@ -43,9 +75,10 @@ export default function App() {
       <NavBar />
       <main>
         <Skyline results={results} rate={settings.rate} selected={selected} onSelect={openArea} />
-        <AreaMap results={results} selected={selected} onPick={pick} onOpen={openArea} />
+        <AreaMap results={results} selected={selected} onPick={pick} onOpen={openArea} listings={listings} onListing={openListing} onAddHere={addHere} />
+        <MyListings listings={listings} settings={settings} prefill={prefill} saved={saved} onAdd={(l) => keep([...listings, l])} onRemove={removeListing} onUse={openListing} />
         <Assumptions settings={settings} onChange={setSettings} />
-        <CondoDetail condo={condo} settings={settings} selected={selected} typed={typed} onPick={pick} onType={setTyped} />
+        <CondoDetail condo={condo} settings={settings} selected={selected} typed={typed} listing={listing} onPick={pick} onType={setTyped} />
         <RateChart condo={condo} selected={selected} settings={settings} />
         <CompareTable results={results} rate={settings.rate} />
         <Method />

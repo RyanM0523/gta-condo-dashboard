@@ -10,7 +10,7 @@ function rateNeeded(r, down) {
   return r.needRate >= 39 ? "Over 39%" : `${r.needRate.toFixed(2)}%`;
 }
 
-export default function CondoDetail({ condo, settings, selected, typed, onPick, onType }) {
+export default function CondoDetail({ condo, settings, selected, typed, listing, onPick, onType }) {
   const r = analyse(condo, settings);
   const short = r.cashFlow < 0;
 
@@ -38,6 +38,11 @@ export default function CondoDetail({ condo, settings, selected, typed, onPick, 
     <section className="band" id="detail">
       <div className="in">
         <h2>Look at one condo</h2>
+        {listing && (
+          <p style={{ marginTop: 10 }}>
+            Showing your listing: <strong>{listing.name}</strong>. {listing.tax != null ? "It uses the listing's own property tax." : "Property tax is estimated from the area rate."}{listing.rent == null && " Rent is typical for the area."}{listing.fee == null && " The condo fee is typical for the area."} Pick an area to go back to typical numbers.
+          </p>
+        )}
         <div className="pick">
           <label>Area
             <select id="area" value={selected} onChange={(e) => onPick(+e.target.value)}>

@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { findPlaces, matchingAreas } from "../lib/places.js";
 
-export default function PlaceSearch({ onArea, onPlace }) {
+export default function PlaceSearch({ listings, onArea, onPlace, onListing }) {
   const [text, setText] = useState("");
   const [found, setFound] = useState([]);
   const [message, setMessage] = useState("");
@@ -12,11 +12,12 @@ export default function PlaceSearch({ onArea, onPlace }) {
     const wanted = text.trim();
     if (wanted.length < 2) return;
     const turn = ++latest.current;
-    const areas = matchingAreas(wanted);
+    const mine = listings.filter((l) => l.name.toLowerCase().includes(wanted.toLowerCase())).map((l) => ({ name: l.name, detail: "Your saved listing", listing: l }));
+    const areas = [...mine, ...matchingAreas(wanted)];
     setFound(areas);
     // The search service refuses pages opened straight from a file, because they do not say which site is asking.
     if (location.protocol === "file:") {
-      setMessage(areas.length ? "" : "Street search needs the site opened with Start Website and Node.js. In this ready-made copy you can search the nine areas by name.");
+      setMessage(areas.length ? "" : "Street search needs the site opened with Start Website and Node.js. In this ready-made copy you can search the nine areas and your saved listings by name.");
       return;
     }
     setMessage("Searching…");
@@ -34,7 +35,8 @@ export default function PlaceSearch({ onArea, onPlace }) {
     setFound([]);
     setMessage("");
     setText(item.name);
-    if (item.area != null) onArea(item.area);
+    if (item.listing) onListing(item.listing);
+    else if (item.area != null) onArea(item.area);
     else onPlace(item);
   };
 
@@ -49,8 +51,8 @@ export default function PlaceSearch({ onArea, onPlace }) {
       </form>
       {found.length > 0 && (
         <ul aria-label="Search results">
-          {found.map((item) => (
-            <li key={item.name + item.detail}><button onClick={() => choose(item)}>{item.name}<span>{item.detail}</span></button></li>
+          {found.map((item, i) => (
+            <li key={i}><button onClick={() => choose(item)}>{item.name}<span>{item.detail}</span></button></li>
           ))}
         </ul>
       )}
