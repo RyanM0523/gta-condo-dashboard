@@ -138,3 +138,23 @@ tbody td{transition:background .2s}
 @media(max-width:560px){#map{border-radius:30px 30px 0 0}.mapbox{--r:22px}.band.top{padding-top:96px}}
 .compare tbody td{background:var(--bg)}
 .card dd,.be strong,.num,.ctl output{font-weight:600}
+
+/* 3D lesson. Always dark, in both themes. */
+.lesson{--ink:#e4f4f9;--panel:#0d3342;--soft:#24566a;--mute:#a5c4cf;--line:#e4f4f92e;--hottext:#ff7fb0;--bg:#0b2b39;background:light-dark(#06222e,#02141c);color:var(--ink);padding-top:70px;padding-bottom:clamp(100px,12vw,170px)}
+.lesson .intro{margin-top:12px;font-size:18px;color:var(--mute)}
+.steps{display:flex;gap:6px;margin:30px 0 16px;padding:0;list-style:none;overflow-x:auto;scrollbar-width:none}.steps li{flex:none}
+.steps button{display:flex;align-items:center;gap:9px;min-height:44px;padding:4px 16px 4px 6px;border:0;border-radius:99px;background:#ffffff12;font-size:14px;font-weight:600;cursor:pointer;transition:background .3s,color .3s}.steps button:hover{background:#ffffff26}.steps button:focus-visible{outline-offset:-3px}
+.steps i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#ffffff1c;font-style:normal;transition:background .3s,color .3s}.steps .done i{background:#62b6cf;color:#06222e}.steps [aria-current]{background:var(--ink);color:#06222e}.steps [aria-current] i{background:var(--hot);color:#06222e}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) 390px;border-radius:var(--r);overflow:hidden;background:var(--panel);box-shadow:0 24px 80px #0007}
+.stage{position:relative;min-height:max(480px,min(660px,67vh));overflow:hidden;background:radial-gradient(circle at 50% 36%,#1b566e,#0a2c3a 72%)}.stage canvas{position:absolute;inset:0;display:block;cursor:grab}.stage canvas:active{cursor:grabbing!important}
+.tag{position:absolute;left:0;top:0;height:24px;margin:-12px 0 0;padding:0 10px 0 8px;border:0;border-left:4px solid var(--c);border-radius:7px;background:#06222ee0;color:#e4f4f9;font-size:13px;line-height:24px;white-space:nowrap;cursor:pointer;will-change:transform}.tag b{font-weight:700;font-variant-numeric:tabular-nums}.tag:hover,.tag.on{background:#e4f4f9;color:#06222e}
+.tag.mid{translate:-50%}.tag.you{pointer-events:none}
+.meter{position:absolute;left:16px;top:16px;padding:10px 16px;border-radius:99px;background:#06222ed9;font-size:15px;font-variant-numeric:tabular-nums}
+.guide{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:30px 30px 26px}.guide .count{font-size:14px;font-weight:600;color:var(--mute)}.guide h3{font-size:28px;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+.dial{display:grid;grid-template-columns:1fr auto;width:100%;font-size:15px}.dial output{font-weight:600;font-variant-numeric:tabular-nums}
+.result{display:grid;font-size:15px;color:var(--mute)}.result>span:first-child{font-size:52px;line-height:1.05;font-weight:600;font-stretch:114%;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--hottext)}.result.good>span:first-child{color:#8fe3b8}
+.guide .row{margin-top:0}.guide .btn{padding-inline:18px}.guide .btn:disabled{opacity:.35}.guide .link{padding-left:0}.turn{margin-top:auto!important;padding-top:10px}
+.hotbtn{border-color:var(--hot);background-color:var(--hot);color:#06222e}.hotbtn:hover:not(:disabled){color:#06222e}
+@media(max-width:980px){.bench{grid-template-columns:minmax(0,1fr)}.stage{height:440px;min-height:0}.tag{font-size:12px;padding-inline:6px}.guide{padding:24px 22px}}
+@media(max-width:1240px){.bar b{display:none}.bar{padding-left:5px}}
+.finding{padding-bottom:clamp(60px,8vw,110px)}

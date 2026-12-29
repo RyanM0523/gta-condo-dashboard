@@ -29,6 +29,7 @@ npm run dev
 - `src/lib/finance.js`: the mortgage, cap rate and break-even formulas
 - `src/lib/listing.js`: reads pasted listing text and saves listings in the browser. `npm test` checks it.
 - `src/lib/places.js`: place search, closest priced area and outside links
+- `src/components/Lesson.jsx` and `src/lib/condoScene.js`: the 3D lesson, built with Three.js
 - `src/lib/motion.js` and `src/components/Motion.jsx`: smooth scrolling and animation, built with GSAP and Lenis. All of it switches off when a device asks for reduced motion.
 - `src/components/`: one file for each section of the page
 - `src/components/Method.jsx`: the sources and limits. Update it when you change the data.

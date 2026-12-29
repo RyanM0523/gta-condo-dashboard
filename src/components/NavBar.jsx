@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ScrollTrigger } from "../lib/motion.js";
 
-const LINKS = [["skyline", "Skyline"], ["map", "Map"], ["listings", "Listings"], ["assumptions", "Assumptions"], ["detail", "One condo"], ["stress-test", "Rate test"], ["compare", "Compare"], ["method", "Method"]];
+const LINKS = [["skyline", "Skyline"], ["build", "3D lesson"], ["map", "Map"], ["listings", "Listings"], ["assumptions", "Assumptions"], ["detail", "One condo"], ["stress-test", "Rate test"], ["compare", "Compare"], ["method", "Method"]];
 
 export default function NavBar() {
   const nav = useRef(null);

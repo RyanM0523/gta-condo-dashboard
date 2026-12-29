@@ -9,6 +9,7 @@ import Skyline from "./components/Skyline.jsx";
 import AreaMap from "./components/AreaMap.jsx";
 import Assumptions from "./components/Assumptions.jsx";
 import CondoDetail from "./components/CondoDetail.jsx";
+import Lesson from "./components/Lesson.jsx";
 import MyListings from "./components/MyListings.jsx";
 import RateChart from "./components/RateChart.jsx";
 import CompareTable from "./components/CompareTable.jsx";
@@ -63,6 +64,11 @@ export default function App() {
     keep(listings.filter((l) => l.id !== id));
     if (listing?.id === id) pick(listing.area);
   };
+  const applyLesson = ({ rent, ...rest }) => {
+    setSettings({ ...settings, ...rest, rate: Math.min(8, Math.max(2, rest.rate)) });
+    setTyped({ ...typed, rent: String(Math.round(rent / (1 + settings.rentChange / 100))) });
+    scrollToId("detail");
+  };
   const addHere = (place) => {
     setPrefill(place);
     scrollToId("listings");
@@ -95,6 +101,7 @@ export default function App() {
       <main ref={page}>
         <Skyline results={results} rate={settings.rate} selected={selected} onSelect={openArea} />
         <Finding results={results} />
+        <Lesson condo={condo} settings={settings} onApply={applyLesson} />
         <AreaMap results={results} selected={selected} settings={settings} onPick={pick} onOpen={openArea} listings={listings} onListing={openListing} onAddHere={addHere} />
         <MyListings listings={listings} settings={settings} prefill={prefill} saved={saved} onAdd={(l) => keep([...listings, l])} onRemove={removeListing} onUse={openListing} />
         <Assumptions settings={settings} onChange={setSettings} />
