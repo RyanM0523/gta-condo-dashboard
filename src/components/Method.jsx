@@ -1,7 +1,9 @@
+import { Words } from "./Motion.jsx";
+
 export default function Method() {
   return (
 <section className="band white src" id="method"><div className="in two">
-<div><h2>How the numbers work</h2><ul>
+<div><h2><Words>How the numbers work</Words></h2><ul>
 <li><strong>Net operating income</strong> is rent minus vacancy, condo fee, property tax, management, repairs and insurance.</li>
 <li><strong>Cap rate</strong> is yearly net operating income divided by price. It ignores the mortgage.</li>
 <li><strong>Cash flow</strong> is net operating income minus the mortgage payment.</li>
@@ -10,7 +12,7 @@ export default function Method() {
 <li><strong>Yearly price growth needed over 5 years</strong> is the yearly price growth that returns your cash to close plus any monthly shortfalls (less any surplus) with zero profit, after paying off the mortgage and 5% selling costs, with rent and expenses held flat.</li>
 <li><strong>Not included:</strong> income tax, HST on new builds, special assessments and rent control.</li>
 </ul></div>
-<div><h2>Data and its limits</h2><ul>
+<div><h2><Words>Data and its limits</Words></h2><ul>
 <li><strong>Toronto prices:</strong> median closed condo price, December 2025 to December 2026, <a href="https://allowayproperty.com/average-toronto-condo-price/" target="_blank" rel="noreferrer">Alloway Property Group</a>. Prices fell over that year, so these may sit slightly above today's.</li>
 <li><strong>Unionville and City Centre prices and fees:</strong> median sold September to November 2026, and median fee on current listings, from Valery (<a href="https://valery.ca/market/markham/unionville/" target="_blank" rel="noreferrer">Unionville</a>, <a href="https://valery.ca/market/mississauga/city-centre/" target="_blank" rel="noreferrer">City Centre</a>). TRREB's July to September median for City Centre was higher, <a href="https://precondo.ca/new-condos-square-one/" target="_blank" rel="noreferrer">about $461,000</a>, which would widen its shortfall to roughly $940 a month.</li>
 <li><strong>Rents:</strong> median signed rent, September to November 2026, <a href="https://valery.ca/research/gta-rental-market-report-december-2026/" target="_blank" rel="noreferrer">Valery</a>. Unionville uses the York Region median and City Centre the Peel median.</li>

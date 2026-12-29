@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AREAS } from "../data/areas.js";
 import { analyse } from "../lib/finance.js";
 import { money, percent } from "../lib/format.js";
+import { Words } from "./Motion.jsx";
 import { asCondo, LIMITS, median, readListing, streetAddress } from "../lib/listing.js";
 import { closestArea, findPlaces } from "../lib/places.js";
 
@@ -82,9 +83,9 @@ export default function MyListings({ listings, settings, prefill, saved, onAdd, 
   return (
     <section className="band white" id="listings">
       <div className="in">
-        <h2>Test real listings</h2>
+        <h2><Words>Test real listings</Words></h2>
         <p style={{ marginTop: 10 }}>Open a listing on any site, select all the text on the page and copy it, then paste it here. The app picks out the price, fee, tax and size, and works out the return for that condo.</p>
-        <form className="add" onSubmit={save}>
+        <form className="add rise" onSubmit={save}>
           <label>Paste listing text
             <textarea rows="3" value="" placeholder="Paste here, or fill in the boxes yourself" onChange={(e) => read(e.target.value)} />
           </label>

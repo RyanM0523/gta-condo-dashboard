@@ -1,7 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AREAS, DEFAULTS } from "./data/areas.js";
 import { analyse } from "./lib/finance.js";
 import { asCondo, loadListings, saveListings } from "./lib/listing.js";
+import { calm, gsap, ScrollTrigger, scrollToId, startSmoothScroll, useGSAP } from "./lib/motion.js";
+import Finding from "./components/Finding.jsx";
 import NavBar from "./components/NavBar.jsx";
 import Skyline from "./components/Skyline.jsx";
 import AreaMap from "./components/AreaMap.jsx";
@@ -39,13 +41,9 @@ export default function App() {
     setTyped(typical(i));
     setListing(null);
   };
-  const scrollTo = (id) => {
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    document.getElementById(id).scrollIntoView({ behavior: calm ? "auto" : "smooth" });
-  };
   const showDetail = () => {
     document.getElementById("area").focus({ preventScroll: true });
-    scrollTo("detail");
+    scrollToId("detail");
   };
   const openArea = (i) => {
     pick(i);
@@ -67,14 +65,36 @@ export default function App() {
   };
   const addHere = (place) => {
     setPrefill(place);
-    scrollTo("listings");
+    scrollToId("listings");
   };
+
+  const page = useRef(null);
+  useEffect(startSmoothScroll, []);
+  useGSAP(() => {
+    // The page grows when a listing is saved or the map panel changes, so measure again.
+    let wait;
+    const watch = new ResizeObserver(() => {
+      clearTimeout(wait);
+      wait = setTimeout(() => ScrollTrigger.refresh(), 200);
+    });
+    watch.observe(page.current);
+    if (!calm()) {
+      gsap.utils.toArray(".band:not(.top) h2").forEach((h) => gsap.from(h.querySelectorAll(".word > span"), {
+        yPercent: 115, duration: 0.9, ease: "power4.out", stagger: 0.05, scrollTrigger: { trigger: h, start: "top 88%", once: true },
+      }));
+      gsap.utils.toArray(".rise").forEach((block) => gsap.from(block, {
+        y: 44, opacity: 0, duration: 0.9, ease: "power3.out", clearProps: "all", scrollTrigger: { trigger: block, start: "top 90%", once: true },
+      }));
+    }
+    return () => { clearTimeout(wait); watch.disconnect(); };
+  }, { scope: page });
 
   return (
     <>
       <NavBar />
-      <main>
+      <main ref={page}>
         <Skyline results={results} rate={settings.rate} selected={selected} onSelect={openArea} />
+        <Finding results={results} />
         <AreaMap results={results} selected={selected} settings={settings} onPick={pick} onOpen={openArea} listings={listings} onListing={openListing} onAddHere={addHere} />
         <MyListings listings={listings} settings={settings} prefill={prefill} saved={saved} onAdd={(l) => keep([...listings, l])} onRemove={removeListing} onUse={openListing} />
         <Assumptions settings={settings} onChange={setSettings} />

@@ -1,4 +1,5 @@
 import { DEFAULTS } from "../data/areas.js";
+import { filled, Words } from "./Motion.jsx";
 
 const GROUPS = [
   ["Financing", [
@@ -23,19 +24,19 @@ export default function Assumptions({ settings, onChange }) {
       <div className="in">
         <div className="hd">
           <div>
-            <h2>Change the assumptions</h2>
+            <h2><Words>Change the assumptions</Words></h2>
             <p className="mute">Everything on the page updates as you move these.</p>
           </div>
           <button className="btn" onClick={() => onChange(DEFAULTS)}>Reset assumptions</button>
         </div>
-        <div className="ctl">
+        <div className="ctl rise">
           {GROUPS.map(([title, sliders]) => (
             <fieldset key={title}>
               <legend>{title}</legend>
               {sliders.map(({ key, label, min, max, step, show }) => (
                 <label key={key} htmlFor={key}>
                   {label} <output>{show(settings[key])}</output>
-                  <input type="range" id={key} min={min} max={max} step={step} value={settings[key]} aria-valuetext={show(settings[key])}
+                  <input type="range" style={filled(settings[key], min, max)} id={key} min={min} max={max} step={step} value={settings[key]} aria-valuetext={show(settings[key])}
                     onChange={(e) => onChange({ ...settings, [key]: +e.target.value })} />
                 </label>
               ))}

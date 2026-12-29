@@ -9,6 +9,7 @@ import { money, percent } from "../lib/format.js";
 import { closestArea, distance, googleEarth, realtorMap, streetView } from "../lib/places.js";
 import BuildingCard from "./BuildingCard.jsx";
 import GoogleView from "./GoogleView.jsx";
+import { Segmented, Ticker, Words } from "./Motion.jsx";
 import PlaceSearch from "./PlaceSearch.jsx";
 
 // The worker is packed into the page so the single-file copy in dist still works with a double-click.
@@ -197,14 +198,14 @@ export default function AreaMap({ results, selected, settings, listings, onPick,
   for (const l of listings) if (l.at) googlePins.push({ at: l.at, label: `${l.name} ${money(l.price)}`, onClick: () => actListing.current(l) });
   if (spot && !spot.listing) googlePins.push({ at: spot.at, label: spot.name });
   const facts = [
-    ["Median sold price", money(area.price)],
-    ["Median rent a month", money(area.rent), area.rentScope && `${area.rentScope} median`],
-    ["Median condo fee a month", money(area.fee), area.feeScope && `${area.feeScope} median, not local`],
-    ["Property tax a month", money(r.tax), "Estimate"],
-    ["Cash flow a month", money(r.cashFlow), null, r.cashFlow < 0],
-    ["Cap rate", percent(r.capRate)],
-    ["Cash to close", money(r.cashToClose)],
-    ["Rent needed to break even", money(r.needRent)],
+    ["Median sold price", area.price, money],
+    ["Median rent a month", area.rent, money, area.rentScope && `${area.rentScope} median`],
+    ["Median condo fee a month", area.fee, money, area.feeScope && `${area.feeScope} median, not local`],
+    ["Property tax a month", r.tax, money, "Estimate"],
+    ["Cash flow a month", r.cashFlow, money, null, r.cashFlow < 0],
+    ["Cap rate", r.capRate, (v) => percent(v)],
+    ["Cash to close", r.cashToClose, money],
+    ["Rent needed to break even", r.needRent, money],
   ];
 
   return (
@@ -212,21 +213,16 @@ export default function AreaMap({ results, selected, settings, listings, onPick,
       <div className="in">
         <div className="hd">
           <div>
-            <h2>Explore the areas on a map</h2>
+            <h2><Words>Explore the areas on a map</Words></h2>
             <p className="mute">Search for a place, or select a pin to see its numbers. Right-click and drag, or use two fingers, to tilt and turn.</p>
           </div>
-          <div className="seg" role="group" aria-label="Number shown on the pins">
-            {METRICS.map(([label], i) => <button key={label} aria-pressed={i === metric} onClick={() => setMetric(i)}>{label}</button>)}
-          </div>
+          <Segmented label="Number shown on the pins" options={METRICS.map(([name]) => name)} value={metric} onChange={setMetric} />
         </div>
         <div className="tools">
           <PlaceSearch listings={listings} onListing={visitListing} onArea={visit} onPlace={visitPlace} />
-          <div className="seg" role="group" aria-label="Map style">
-            <button aria-pressed={!google} onClick={() => setGoogle(false)}>Street map</button>
-            <button aria-pressed={google} onClick={() => { setGoogle(true); setGoogleOpened(true); }}>Google 3D</button>
-          </div>
+          <Segmented label="Map style" options={["Street map", "Google 3D"]} value={google ? 1 : 0} onChange={(i) => { setGoogle(i === 1); if (i === 1) setGoogleOpened(true); }} />
         </div>
-        <div className="mapbox">
+        <div className="mapbox rise">
           <div className="mapwrap">
             <div ref={box} className="map" />
             {status !== "ready" && (
@@ -260,8 +256,8 @@ export default function AreaMap({ results, selected, settings, listings, onPick,
               </select>
             </label>
             <dl>
-              {facts.map(([label, value, note, bad]) => (
-                <div key={label}><dt>{label}{note && <span>{note}</span>}</dt><dd className={bad ? "neg" : ""}>{value}</dd></div>
+              {facts.map(([label, value, format, note, bad]) => (
+                <div key={label}><dt>{label}{note && <span>{note}</span>}</dt><dd className={bad ? "neg" : ""}><Ticker value={value} format={format} /></dd></div>
               ))}
             </dl>
             {spot?.listing

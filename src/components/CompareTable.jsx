@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { money, percent } from "../lib/format.js";
+import { calm, gsap } from "../lib/motion.js";
+import { Words } from "./Motion.jsx";
 
 // good: which end of the column is better for an investor
 const COLUMNS = [
@@ -31,6 +33,21 @@ export default function CompareTable({ results, rate }) {
 
   const key = COLUMNS[sort.column].value;
   const rows = [...results].sort((a, b) => (key(a) > key(b) ? 1 : key(a) < key(b) ? -1 : 0) * sort.direction);
+  // Rows slide to their new places when the order changes.
+  const body = useRef(null);
+  const before = useRef(new Map());
+  const order = rows.map((row) => row.area.name).join();
+  useLayoutEffect(() => {
+    const lines = [...body.current.children];
+    gsap.killTweensOf(lines);
+    gsap.set(lines, { clearProps: "transform" });
+    lines.forEach((line) => {
+      const was = before.current.get(line.dataset.area);
+      if (!calm() && was != null && was !== line.offsetTop) gsap.from(line, { y: was - line.offsetTop, duration: 0.7, ease: "power3.inOut", clearProps: "transform" });
+    });
+    before.current = new Map(lines.map((line) => [line.dataset.area, line.offsetTop]));
+  }, [order]);
+
   const byCap = [...results].sort((a, b) => b.r.capRate - a.r.capRate);
   const top = byCap[0];
   const last = byCap[byCap.length - 1];
@@ -51,7 +68,7 @@ export default function CompareTable({ results, rate }) {
   return (
     <section className="band" id="compare">
       <div className="in">
-        <h2>All nine areas compared</h2>
+        <h2><Words>All nine areas compared</Words></h2>
         <p style={{ marginTop: 10 }}>
           {top.area.name} has the highest cap rate at {percent(top.r.capRate)}, and {last.area.name} the lowest at {percent(last.r.capRate)}. The mortgage rate is {rate.toFixed(2)}%
           {top.r.capRate * 100 < rate ? ", higher than the rental return on any of these condos before price growth." : "."}
@@ -68,9 +85,9 @@ export default function CompareTable({ results, rate }) {
                 ))}
               </tr>
             </thead>
-            <tbody>
+            <tbody ref={body}>
               {rows.map((row) => (
-                <tr key={row.area.name}>
+                <tr key={row.area.name} data-area={row.area.name}>
                   {COLUMNS.map((c) => {
                     const m = mark(c, row, rows);
                     return <td key={c.label} className={m}>{c.show(c.value(row))}{m && <span className="sr"> {m} in column</span>}</td>;
